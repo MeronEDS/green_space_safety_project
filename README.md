@@ -5,7 +5,7 @@
 
 Addis Ababa and Nairobi have urbanised rapidly over the past few decades, and both cities, especially Addis Ababa, have added new green spaces as part of urban renewal. This project examines how green space has changed and how it relates to the urban heat island effect. It also asks whether these green spaces are accessible and safe for residents, with a focus on women and girls.
 
-## Research questions
+## Research questions 
 
 1. **How have green space and built-up land changed in and around Addis Ababa and Nairobi?**
 2. **How is green space associated with land surface temperature?**
