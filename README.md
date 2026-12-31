@@ -12,25 +12,62 @@ Addis Ababa and Nairobi have urbanised rapidly over the past few decades, and bo
 3. **How equitably are green spaces distributed, and how many women and girls live within walking distance of them?**
 4. **Do women feel less safe than men in their neighbourhoods in each city?** *(focus of the current cleaning script)*
 
-## Data
+## Data Sources
 
-### Used in the current script
-| File | What it contains | Source |
-|---|---|---|
-| `ETH_R9.data_.final_.wtd_release.03Oct23.sav` | Afrobarometer Round 9 survey, Ethiopia (2023), 2,400 respondents | [afrobarometer.org](https://www.afrobarometer.org/data/) – downloaded [27/12/2026] |
-| `KEN_R10.Data_28June24.wtd_.final_.release_updated.13Feb25.sav` | Afrobarometer Round 10 survey, Kenya (2024), 2,400 respondents | [afrobarometer.org](https://www.afrobarometer.org/data/) – downloaded 27/12/2026] |
+All data are public secondary sources. Raw files are **not** posted in this repository (licence limits and file size). The links below explain where to get each one.
 
-Variables used: region, urban/rural, gender, how often the respondent felt unsafe (0 = Never to 4 = Always), and the survey weight `withinwt_hh`.
+### 1. Afrobarometer surveys (Research Question 4)
+- **What:** Ethiopia Round 9 (2023) and Kenya Round 10 (2024), SPSS `.sav` files, 2,400 respondents each, with codebooks.
+- **Source:** [afrobarometer.org/data](https://www.afrobarometer.org/data/). Free download; redistribution is not allowed, so the files are not in this repo.
+- **Variables and units:**
+  - Felt unsafe: ordinal, 0 = Never, 1 = Just once or twice, 2 = Several times, 3 = Many times, 4 = Always
+  - Gender: categorical (Man / Woman)
+  - Age: years. Education: ordinal, 0 = no schooling to 9 = post-graduate
+  - Survey weight `withinwt_hh`: unitless
+- **Issues found:**
+  - Gender is `Q100` in Ethiopia but `Q101` in Kenya (in Ethiopia, `Q101` is race). Education is `Q94` in Ethiopia and `Q96` in Kenya.
+  - The safety question differs: `Q7A` in Ethiopia ("felt unsafe walking in your neighbourhood") and `Q9` in Kenya ("felt unsafe in home or neighbourhood").
+  - Answers are stored as labelled numbers, and missing answers as codes (8/98 = Refused, 9/99 = Don't know, 998/999 for age, -1 = Missing).
+  - City samples are small: 128 respondents in Addis Ababa and 216 in Nairobi. No missing answers to the safety question in either city.
 
-**The raw data is not posted in this repository.** Afrobarometer's terms do not allow redistribution. Anyone can download the files and codebooks free from the link above and place them in `raw_data/`.
+### 2. Landsat 8/9 Collection 2 Level-2 (Research Questions 1 and 2)
+- **What:** Dry-season (Dec–Feb) median composites for 2015 and 2025, exported with `scripts/gee_export_all.js`.
+- **Source:** USGS via [Google Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2)
+- **Variables and units:** NDVI (unitless, -1 to 1); land surface temperature (°C); 30 m pixels.
+- **Issues found:**
+  - A 2005 baseline was tried and dropped: Landsat 5 had no images for either city, and Landsat 7 has striped data gaps. The study uses 2015 and 2025 only.
+  - Nairobi has fewer cloud-free images than Addis Ababa (6 vs 16 in 2015).
+  - Empty pixels (outside the study area or under clouds) are stored as 0, not NA.
 
-### Planned for later scripts
-- Landsat 8/9 (NDVI and land surface temperature) and Landsat 7 (2005 baseline), via Google Earth Engine
-- Dynamic World 10 m land cover (green space), via Google Earth Engine
-- WorldPop 2025 population by sex and age, 100 m
-- VIIRS night-time lights (proxy for lighting in green spaces)
-- Administrative boundaries (Addis Ababa woredas, Nairobi wards) from geoBoundaries
+### 3. Dynamic World land cover (Research Questions 1 and 3)
+- **What:** Most common land cover class per pixel for 2017 and 2025, based on Sentinel-2.
+- **Source:** Google and World Resources Institute via [Google Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1)
+- **Variables and units:** Land cover class (categorical, 0–8); green space (1 = trees, grass or shrub; 0 = other); 10 m pixels.
+- **Issues found:** Areas outside the study area are stored as 0, the same code as water, so they must be masked before counting.
 
+### 4. WorldPop population by sex and age (Research Question 3)
+- **What:** Estimated population for 2025.
+- **Source:** [WorldPop](https://www.worldpop.org/) via Google Earth Engine
+- **Variables and units:** People per 100 m grid cell, by sex and 5-year age group (62 bands, e.g. `T_F` = all females).
+- **Issues found:** Age groups don't split at 18, so "girls" means females aged 0–19. These are modelled estimates, not census counts.
+
+### 5. VIIRS night-time lights (Research Question 4)
+- **What:** 2024 median of monthly cloud-free composites.
+- **Source:** NOAA via [Google Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_MONTHLY_V1_VCMSLCFG)
+- **Variables and units:** Night-time radiance (nW/cm²/sr); about 500 m pixels.
+- **Issues found:** Too coarse to measure lighting inside individual parks, so it is used only as an area-level proxy (average brightness per woreda or ward).
+
+### 6. Boundaries
+- **What:** Study areas (each city boundary plus a 10 km buffer, from FAO GAUL via Earth Engine), Addis Ababa woredas and Nairobi wards.
+- **Source:** [geoBoundaries](https://www.geoboundaries.org/) (ADM3 level)
+- **Units:** Polygons in latitude/longitude (EPSG:4326).
+- **Issues found:**
+  - Data must be reprojected to metres (UTM 37N for Addis Ababa, 37S for Nairobi) to measure areas and distances.
+  - Re-running the Earth Engine export created duplicate "(1)" files, which were deleted.
+
+### How the datasets fit together
+- **Geography links the spatial data.** Each raster (Landsat, Dynamic World, WorldPop, VIIRS) is summarised for each woreda (Addis Ababa) or ward (Nairobi) using the boundary polygons. This gives one table with a row per area: green space share, mean land surface temperature, female population and night brightness.
+- **Afrobarometer links at city level only.** The survey doesn't record each respondent's woreda or ward, so it is compared at the city level (women vs men, Addis Ababa vs Nairobi), not joined to individual areas.
 ## Repository structure
 
 ```
