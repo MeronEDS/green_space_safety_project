@@ -13,3 +13,4 @@ unsafe_label,"Same as unsafe_code, as text",Never ... Always
 felt_unsafe,Felt unsafe at least once,Yes / No
 question,Exact safety question (wording differs by country),text
 weight,Survey weight withinwt_hh,unitless
+ 
