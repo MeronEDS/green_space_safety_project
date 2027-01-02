@@ -266,5 +266,3 @@ var viirs = ee.ImageCollection('NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG')
   });
 });
 
-// (Part 8, a diagnostic used only to test the 2005 baseline, was removed
-//  when the baseline was dropped.)
