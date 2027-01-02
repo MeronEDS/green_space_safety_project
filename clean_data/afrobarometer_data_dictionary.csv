@@ -1,0 +1,15 @@
+column,description,units_or_values
+country,Country of the survey,Ethiopia / Kenya
+city,Capital city,Addis Ababa / Nairobi
+respondent_id,Afrobarometer respondent number,text
+urban_rural,Urban or rural sampling unit,Urban / Rural
+gender,"Gender (Q100 Ethiopia, Q101 Kenya)",Man / Woman
+age,Age (Q1),years
+age_group,Age group,"18-24, 25-34, 35-49, 50+"
+education,"Education level (Q94 Ethiopia, Q96 Kenya)",0 = no schooling ... 9 = post-graduate
+education_group,Education in 4 groups,Primary or less / Secondary / Post-secondary / University
+unsafe_code,How often felt unsafe in past year,0 = Never ... 4 = Always
+unsafe_label,"Same as unsafe_code, as text",Never ... Always
+felt_unsafe,Felt unsafe at least once,Yes / No
+question,Exact safety question (wording differs by country),text
+weight,Survey weight withinwt_hh,unitless
